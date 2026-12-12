@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>پروکسی‌های تلگرام — تست روی اینترنت خودت</title>
+    <title>تلگرام بدون فیلترشکن — در ۳ قدم</title>
     <style>
 /* Hark's design tokens and component styles. Each component's rules follow its @component comment. style-gates: data */
 
@@ -747,7 +747,53 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
 </style>
     <style>
-      :root { --sans: "Geist", "Vazirmatn", system-ui, sans-serif; }
+      :root {
+        --sans: "Vazirmatn", Tahoma, system-ui, "Noto Sans Arabic", sans-serif;
+        --size-caption: 13px; --size-meta: 14px; --size-small: 16px; --size-body: 18px; --size-prose: 18px; --size-heading: 22px;
+        --lh: 1.6;
+      }
+      .x-guide { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
+      .x-guide li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); font: var(--type-body); color: var(--text-primary); }
+      .x-guide__num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-heading); }
+      .x-guide p { margin: 6px 0 0; }
+      .x-go {
+        display: flex; align-items: center; justify-content: center; width: 100%; min-height: 72px; padding: 12px 20px;
+        border: 0; border-radius: var(--r-l); background-color: rgb(0 120 73); color: var(--hero-text);
+        font-family: var(--sans); font-size: 22px; font-weight: var(--weight-bold); line-height: 1.3; cursor: pointer; box-shadow: var(--hark-shadow);
+      }
+      .x-go[disabled] { opacity: 0.7; cursor: progress; }
+      .x-go:active { transform: scale(0.98); }
+      .x-best { display: grid; gap: 14px; padding: 18px; border-radius: var(--r-l); border: 2px solid var(--fill-system-green); background: color-mix(in srgb, var(--fill-system-green) 10%, var(--fill-primary-on)); margin-bottom: 24px; }
+      .x-best[hidden] { display: none; }
+      .x-best h3 { margin: 0; font: var(--type-title); font-weight: var(--weight-bold); }
+      .x-best__sub { margin: 0; font: var(--type-body); color: var(--text-secondary); }
+      .x-best__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .x-best__item { display: grid; grid-template-columns: auto 1fr minmax(120px, auto); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-m); background: var(--fill-primary-on); }
+      .x-best__rank { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fill-tertiary); font: var(--type-body-strong); }
+      .x-speed { font: var(--type-body-strong); color: var(--text-primary); }
+      .x-speed small { display: block; font: var(--type-caption); color: var(--text-secondary); }
+      .x-more { margin-bottom: 20px; border-radius: var(--r-m); background: var(--fill-tertiary); }
+      .x-more > summary, .x-det > summary {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px;
+        font: var(--type-body-strong); color: var(--text-primary); cursor: pointer; list-style: none;
+      }
+      .x-more > summary::-webkit-details-marker, .x-det > summary::-webkit-details-marker { display: none; }
+      .x-more > summary::after, .x-det > summary::after { content: "+"; font: var(--type-heading); color: var(--text-secondary); }
+      .x-more[open] > summary::after, .x-det[open] > summary::after { content: "−"; }
+      .x-more__body { display: grid; gap: 16px; padding: 0 16px 16px; }
+      .x-more__body .x-bar, .x-more__body .x-update { margin: 0; background: var(--fill-primary-on); }
+      .x-more__body .cards > div { background: var(--fill-primary-on); }
+      .x-note { display: grid; gap: 8px; font: var(--type-small); color: var(--text-primary); }
+      .x-note p { margin: 0; }
+      .x-det { border-top: 1px solid var(--stroke-primary); margin: 0 -4px; }
+      .x-det > summary { min-height: 48px; padding: 0 4px; font: var(--type-label); color: var(--text-secondary); }
+      .x-det__body { display: grid; gap: 12px; padding: 0 4px 4px; }
+      .x-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font: var(--type-small); }
+      .x-facts dt { color: var(--text-secondary); }
+      .x-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+      .x-mono { font-family: ui-monospace, monospace; font-size: var(--size-caption); direction: ltr; text-align: left; unicode-bidi: isolate; }
+      .x-proxy__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--tap); }
+      .x-proxy__name { font: var(--type-caption); color: var(--text-secondary); }
       .x-ltr { direction: ltr; unicode-bidi: isolate; }
       .x-bar { display: grid; gap: 16px; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); margin-bottom: 16px; }
       .x-group { display: grid; gap: 8px; }
@@ -782,28 +828,31 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-host { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--text-primary); }
       .x-port { flex: none; color: var(--text-secondary); }
       .x-add {
-        display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px;
+        display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 20px;
         border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on);
-        font: var(--type-body-strong); text-decoration: none;
+        font: var(--type-body-strong); font-size: 20px; text-decoration: none;
       }
       .x-add:active, .x-seg:active, .x-act:active { transform: scale(0.97); }
-      .x-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .x-actions { display: flex; flex-wrap: wrap; gap: 8px; }
       .x-act { padding: 0 8px; border-radius: var(--r-s); white-space: nowrap; }
       .x-seg[disabled] { opacity: 0.45; cursor: not-allowed; }
-      .x-tester { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); margin-bottom: 16px; }
+      .x-tester { display: grid; gap: 12px; margin-bottom: 24px; }
+
       .x-tester__row { display: flex; gap: 8px; }
       .x-testall { flex: 1; border: 0; cursor: pointer; }
       .x-testall[disabled] { opacity: 0.6; cursor: progress; }
-      .x-stop { flex: none; padding: 0 18px; min-height: 52px; }
-      .x-progline { display: flex; align-items: center; gap: 12px; }
+      .x-stop { flex: none; padding: 0 20px; min-height: 72px; border-radius: var(--r-l); }
+      .x-tester .x-count { font: var(--type-body-strong); color: var(--text-primary); }
+      .x-progline { display: grid; gap: 8px; }
       .x-progline[hidden] { display: none; }
-      .x-prog { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--stroke-secondary); overflow: hidden; }
-      .x-prog > span { display: block; height: 100%; width: 0; background: var(--fill-primary); transition: width var(--dur-quick) var(--ease-out); }
+      .x-prog { height: 10px; border-radius: var(--r-pill); background: var(--stroke-primary); overflow: hidden; }
+      .x-prog > span { display: block; height: 100%; width: 0; background: var(--fill-system-green); transition: width var(--dur-quick) var(--ease-out); }
       .x-progline .x-count { flex: none; }
       .x-probe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
       .x-probe .x-act { padding: 0 18px; }
       .x-act[disabled] { opacity: 0.6; cursor: progress; }
-      .x-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--stroke-primary); font: var(--type-caption); color: var(--text-secondary); }
+      .x-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--stroke-primary); font: var(--type-label); color: var(--text-secondary); }
+      .x-badge small { font: var(--type-caption); color: var(--text-secondary); direction: ltr; unicode-bidi: isolate; }
       .x-badge:empty { display: none; }
       .x-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--stroke-primary); }
       .x-badge.is-wait::before { background: var(--fill-system-orange); }
@@ -818,72 +867,49 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       <main class="main">
         <section class="hero">
           <div class="hero__copy">
-            <p class="hero__eyebrow">MTProto · <span id="hero-total">۱۸۴</span> پروکسی رایگان</p>
-            <h1>پروکسی‌های تلگرام — تست روی اینترنت خودت</h1>
-            <p class="hero__sub">مرورگر نمی‌تونه پروکسی تلگرام رو درست تست کنه. تست واقعی داخل خود تلگرامه: اینجا با یه ضربه اضافه‌شون کن، بعد توی تلگرام ببین کدوم وصل می‌شه.</p>
-            <p class="hero__meta">فهرست: <span id="snap-date">۲۱ آذر ۱۴۰۵، ساعت ۱۹:۵۰ به وقت تهران</span></p>
+            <p class="hero__eyebrow"><span id="hero-total">۱۸۴</span> پروکسی رایگان</p>
+            <h1>تلگرام بدون فیلترشکن — در ۳ قدم</h1>
           </div>
-          <aside class="callout" aria-label="قدم بعدی">
-            <p class="callout__head"><span class="hark-mark" data-size="16"></span> قدم بعدی</p>
-            <p class="callout__lead"><strong>روی «افزودن» ۵ تا ۱۰ پروکسی بزن،</strong> اول اونایی که FakeTLS هستن. بعد توی تلگرام چکشون کن.</p>
-            <a class="btn" href="#list">برو به فهرست</a>
-          </aside>
         </section>
 
-        <section class="section" id="guide" data-nav="راهنما">
+        <section class="section" id="start" data-nav="شروع">
           <div class="head">
-            <p class="head__eyebrow">سه قدم ساده</p>
-            <h2>تلگرام خودش بهت می‌گه کدوم پروکسی کار می‌کنه.</h2>
+            <h2>فقط همین سه کار:</h2>
           </div>
-          <div class="steps">
-            <article class="step">
-              <div class="step__intro"><p class="step__num">۱</p><p class="step__eyebrow">افزودن</p></div>
-              <div>
-                <h3>روی «افزودن» چند پروکسی بزن</h3>
-                <p>تلگرام باز می‌شه و می‌پرسه <bdi>«Connect proxy»</bdi> — بزن <bdi>Connect</bdi>.</p>
-              </div>
-            </article>
-            <article class="step">
-              <div class="step__intro"><p class="step__num">۲</p><p class="step__eyebrow">بررسی</p></div>
-              <div>
-                <h3>وضعیت و پینگ رو توی تلگرام ببین</h3>
-                <p>برو تلگرام ← <bdi>Settings</bdi> ← <bdi>Data and Storage</bdi> ← <bdi>Proxy</bdi></p>
-                <p>یا در تنظیمات فارسی: تنظیمات ← داده و حافظه ← پروکسی.</p>
-                <p>اونجا کنار هر پروکسی نوشته <bdi>«Available / در دسترس»</bdi> با پینگ، یا <bdi>«Unavailable / ناموفق»</bdi>.</p>
-              </div>
-            </article>
-            <article class="step">
-              <div class="step__intro"><p class="step__num">۳</p><p class="step__eyebrow">انتخاب</p></div>
-              <div>
-                <h3>اونی که پینگش کمتره نگه دار</h3>
-                <p>بقیه رو با کشیدن به چپ پاک کن.</p>
-              </div>
-            </article>
+          <ol class="x-guide">
+            <li><span class="x-guide__num">۱</span><p>فیلترشکن (VPN) رو خاموش کنید.</p></li>
+            <li><span class="x-guide__num">۲</span><p>دکمهٔ سبز «پیدا کردن بهترین پروکسی‌ها» رو بزنید و چند ثانیه صبر کنید.</p></li>
+            <li><span class="x-guide__num">۳</span><p>روی «وصل کن» کنار یکی از اولی‌ها بزنید، تو تلگرام «<bdi>Connect</bdi> / اتصال» رو بزنید. اگه وصل نشد، بعدی رو امتحان کنید.</p></li>
+          </ol>
+
+          <div class="x-tester">
+            <div class="x-tester__row">
+              <button type="button" class="x-go x-testall" id="test-all">پیدا کردن بهترین پروکسی‌ها</button>
+              <button type="button" class="x-act x-stop" id="test-stop" hidden>توقف</button>
+            </div>
+            <div class="x-progline" id="test-prog" hidden>
+              <div class="x-prog" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="test-bar"><span></span></div>
+              <span class="x-count" id="test-count" aria-live="polite"></span>
+            </div>
+            <p class="x-msg" id="test-msg" role="status" aria-live="polite"></p>
           </div>
-          <div class="cards">
-            <div>
-              <h3>اول VPN رو خاموش کن</h3>
-              <p>وگرنه نتیجه مال VPN‌ه، نه اینترنت خودت.</p>
-            </div>
-            <div>
-              <h3>FakeTLS رو اول امتحان کن</h3>
-              <p>نوع FakeTLS معمولاً در ایران بهتر از فیلتر رد می‌شه. برای همین توی فهرست اول اومده.</p>
-            </div>
+
+          <div class="x-best" id="best" hidden>
+            <h3>بهترین‌ها برای شما</h3>
+            <p class="x-best__sub">از اولی شروع کنید. اگه وصل نشد، بعدی رو بزنید.</p>
+            <ol class="x-best__list" id="best-list"></ol>
           </div>
         </section>
 
         <section class="section" id="list" data-nav="فهرست">
           <div class="head">
-            <p class="head__eyebrow">پروکسی‌ها</p>
-            <h2>بزن «افزودن»، بعد توی تلگرام نتیجه رو ببین.</h2>
+            <h2>همهٔ پروکسی‌ها</h2>
+            <p class="head__sub" id="shown"></p>
           </div>
 
-          <div class="x-update">
-            <button type="button" class="x-refresh" id="refresh">به‌روزرسانی از گیت‌هاب</button>
-            <p class="fineprint">تازه‌ترین فهرست رو از سه منبع می‌گیره. اگه گیت‌هاب باز نشد، همین فهرست می‌مونه.</p>
-            <p class="x-msg" id="msg" role="status" aria-live="polite"></p>
-          </div>
-
+          <details class="x-more">
+            <summary>تنظیمات بیشتر</summary>
+            <div class="x-more__body">
           <div class="x-bar" role="group" aria-label="فیلتر">
             <div class="x-group">
               <span class="x-group__label" id="lbl-src">منبع</span>
@@ -902,31 +928,22 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             </div>
           </div>
 
-          <div class="x-tester">
-            <div class="x-tester__row">
-              <button type="button" class="x-add x-testall" id="test-all">تست همه از روی اینترنت من</button>
-              <button type="button" class="x-act x-stop" id="test-stop" hidden>توقف</button>
-            </div>
-            <p class="fineprint">این تست فقط می‌بینه سرور از اینترنت شما جواب می‌ده یا نه؛ تأیید نهایی رو تلگرام می‌ده. VPN خاموش باشه.</p>
-            <div class="x-progline" id="test-prog" hidden>
-              <div class="x-prog" role="progressbar" aria-label="پیشرفت تست" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="test-bar"><span></span></div>
-              <span class="x-count" id="test-count"></span>
-            </div>
-            <p class="x-msg" id="test-msg" role="status" aria-live="polite"></p>
+          <div class="x-update">
+            <button type="button" class="x-refresh" id="refresh">به‌روزرسانی از گیت‌هاب</button>
+            <p class="fineprint">تازه‌ترین فهرست رو از سه منبع می‌گیره. اگه گیت‌هاب باز نشد، همین فهرست می‌مونه.</p>
+            <p class="fineprint">فهرست فعلی: <span id="snap-date">۲۱ آذر ۱۴۰۵، ساعت ۱۹:۵۰ به وقت تهران</span></p>
+            <p class="x-msg" id="msg" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="x-status">
-            <p class="x-count" id="shown"></p>
-            <p class="x-count" aria-live="polite">✓ کار کرد: <b id="ok-count">۰</b></p>
-          </div>
+          <p class="x-count" aria-live="polite">علامت «✓ کار کرد» خورده: <b id="ok-count">۰</b></p>
 
-          <ul class="x-list" id="proxies"></ul>
-          <p class="fineprint" style="margin-top: 16px">علامت‌های «کار کرد / کار نکرد» فقط تا وقتی این صفحه بازه می‌مونن و جایی ذخیره نمی‌شن. اصل کار همون فهرست پروکسی داخل تلگرامه.</p>
-        </section>
-
-        <section class="section" id="sources" data-nav="منابع">
-          <div class="head">
-            <h2>فهرست از سه منبع عمومی در گیت‌هاب میاد.</h2>
+          <div class="x-note">
+            <h3>نکتهٔ فنی</h3>
+            <p>همهٔ پروکسی‌ها از نوع MTProto هستن. نوع FakeTLS معمولاً در ایران بهتر از فیلتر رد می‌شه، برای همین اول فهرست اومده.</p>
+            <p>تست این صفحه فقط می‌بینه سرور از اینترنت شما جواب می‌ده یا نه؛ تأیید نهایی رو تلگرام می‌ده. VPN باید خاموش باشه، وگرنه نتیجه مال VPN‌ه، نه اینترنت شما.</p>
+            <p>برای دیدن وضعیت و پینگ توی تلگرام: <bdi>Settings</bdi> ← <bdi>Data and Storage</bdi> ← <bdi>Proxy</bdi> (فارسی: تنظیمات ← داده و حافظه ← پروکسی). کنار هر پروکسی نوشته <bdi>«Available / در دسترس»</bdi> با پینگ، یا <bdi>«Unavailable / ناموفق»</bdi>. اونی که پینگش کمتره نگه دارید و بقیه رو با کشیدن به چپ پاک کنید.</p>
+            <p>علامت‌های «کار کرد / کار نکرد» (داخل «جزئیات» هر پروکسی) فقط تا وقتی این صفحه بازه می‌مونن و جایی ذخیره نمی‌شن.</p>
+            <p>فهرست از سه منبع عمومی در گیت‌هاب میاد:</p>
           </div>
           <div class="cards">
             <div>
@@ -945,9 +962,33 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               <p><a class="link x-ltr" href="https://github.com/SoliSpirit/mtproto" target="_blank" rel="noopener">SoliSpirit/mtproto</a></p>
             </div>
           </div>
-          <div class="aside" style="margin-top: 16px">
-            <h3>یه نکته‌ی امنیتی</h3>
-            <p class="fineprint">پروکسی عمومی پیام‌ها رو نمی‌بینه ولی IP شما رو می‌بینه؛ برای کارهای حساس از پروکسی شخصی استفاده کن.</p>
+            </div>
+          </details>
+
+          <ul class="x-list" id="proxies"></ul>
+        </section>
+
+        <section class="section" id="faq" data-nav="سؤال‌ها">
+          <div class="head">
+            <h2>سؤال‌های رایج</h2>
+          </div>
+          <div class="cards">
+            <div>
+              <h3>وصل نشد، چی کار کنم؟</h3>
+              <p>بعدی رو امتحان کنید. پروکسی‌ها زیاد قطع می‌شن. فردا دوباره دکمهٔ سبز رو بزنید.</p>
+            </div>
+            <div>
+              <h3>امنه؟</h3>
+              <p>این پروکسی‌ها فقط پیام‌های تلگرام رو رد می‌کنن و خود تلگرام پیام‌هاتون رو رمزگذاری می‌کنه. ولی صاحب پروکسی می‌بینه که شما از تلگرام استفاده می‌کنید (و آدرس اینترنتتون رو). برای گپ زدن خوبه، برای کارهای حساس نه.</p>
+            </div>
+            <div>
+              <h3>چطور خاموشش کنم؟</h3>
+              <p>تو تلگرام برید به <bdi>Settings</bdi> ← <bdi>Data and Storage</bdi> ← <bdi>Proxy</bdi> (تنظیمات ← داده و حافظه ← پروکسی) و «<bdi>Use Proxy</bdi>» رو خاموش کنید.</p>
+            </div>
+            <div>
+              <h3>هر دفعه باید بیام اینجا؟</h3>
+              <p>نه. وقتی اضافه‌اش کردید، تلگرام یادش می‌مونه. فقط وقتی از کار افتاد برگردید.</p>
+            </div>
           </div>
         </section>
       </main>
@@ -1222,9 +1263,38 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           badge.className = "x-badge";
           badge.textContent = "";
           if (!t) return;
-          if (t.s === "wait") { badge.classList.add("is-wait"); badge.textContent = "در حال تست…"; }
-          else if (t.s === "up") { badge.classList.add("is-up"); badge.textContent = "در دسترس · " + fa(Math.round(t.ms)) + "ms"; }
-          else { badge.classList.add("is-down"); badge.textContent = "پاسخ نداد"; }
+          if (t.s === "wait") { badge.classList.add("is-wait"); badge.textContent = "دارم امتحان می‌کنم…"; }
+          else if (t.s === "up") { badge.classList.add("is-up"); badge.append(speedName(t.ms) + " ", el("small", "", msText(t.ms))); }
+          else { badge.classList.add("is-down"); badge.textContent = "جواب نداد"; }
+        }
+
+        const speedName = (ms) => (ms < 300 ? "خیلی سریع" : ms < 800 ? "سریع" : "معمولی");
+        const msText = (ms) => Math.round(ms) + " ms";
+
+        const bestBox = $("best");
+        function renderBest() {
+          const list = $("best-list");
+          list.textContent = "";
+          const up = proxies
+            .map((p, i) => ({ p, i, t: tests.get(keyOf(p)) }))
+            .filter((x) => x.t && x.t.s === "up")
+            .sort((a, b) => a.t.ms - b.t.ms || a.i - b.i)
+            .slice(0, 5);
+          if (!up.length) {
+            list.append(el("li", "x-best__sub", "هیچ‌کدوم جواب ندادند. مطمئن بشید فیلترشکن خاموشه و دوباره دکمهٔ سبز رو بزنید."));
+          }
+          up.forEach((x, n) => {
+            const li = el("li", "x-best__item");
+            const sp = el("span", "x-speed", speedName(x.t.ms));
+            sp.append(el("small", "x-ltr", msText(x.t.ms)));
+            const a = el("a", "x-add", "وصل کن");
+            a.href = x.p.link;
+            a.target = "_top";
+            a.setAttribute("aria-label", "وصل کن به پروکسی " + fa(n + 1));
+            li.append(el("span", "x-best__rank", fa(n + 1)), sp, a);
+            list.append(li);
+          });
+          bestBox.hidden = false;
         }
 
         function paint(k) {
@@ -1246,43 +1316,50 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             return;
           }
           const frag = document.createDocumentFragment();
-          rows.forEach((p) => {
+          rows.forEach((p, idx) => {
             const k = keyOf(p);
             const m = marks.get(k);
             const li = el("li", "x-proxy" + (m === "ok" ? " is-ok" : m === "bad" ? " is-bad" : ""));
             li.dataset.key = k;
 
-            const tags = el("div", "x-tags");
-            tags.append(el("span", "pill" + (p.type === "FakeTLS" ? " x-pill--strong" : ""), p.type));
-            tags.append(el("span", "pill", SRC_NAME[p.source]));
-            if (p.alive) tags.append(el("span", "", "سالم در تست منبع"));
-            li.append(tags);
-
-            const addr = el("p", "x-addr");
-            addr.dir = "ltr";
-            const host = el("span", "x-host", p.server);
-            host.title = p.server;
-            addr.append(host, el("span", "x-port", ":" + p.port));
-            li.append(addr);
-
-            const probeRow = el("div", "x-probe");
-            const tb = el("button", "x-act", "تست");
-            tb.type = "button";
-            tb.dataset.act = "test";
-            tb.setAttribute("aria-label", "تست " + p.server);
+            const top = el("div", "x-proxy__top");
+            const label = el("div", "x-probe");
+            label.append(el("span", "x-proxy__name", "پروکسی " + fa(idx + 1)));
             const t = tests.get(k);
-            tb.disabled = !!(t && t.s === "wait");
             const badge = el("span", "x-badge");
             badge.setAttribute("aria-live", "polite");
             setBadge(badge, t);
-            probeRow.append(tb, badge);
-            li.append(probeRow);
+            label.append(badge);
+            const tb = el("button", "x-act", "تست");
+            tb.type = "button";
+            tb.dataset.act = "test";
+            tb.setAttribute("aria-label", "تست پروکسی " + fa(idx + 1));
+            tb.disabled = !!(t && t.s === "wait");
+            top.append(label, tb);
+            li.append(top);
 
-            const add = el("a", "x-add", "افزودن به تلگرام");
+            const add = el("a", "x-add", "وصل کن");
             add.href = p.link;
             add.target = "_top";
-            add.setAttribute("aria-label", "افزودن پروکسی " + p.server + " به تلگرام");
+            add.setAttribute("aria-label", "وصل کن به پروکسی " + fa(idx + 1));
             li.append(add);
+
+            const det = el("details", "x-det");
+            det.append(el("summary", "", "جزئیات"));
+            const body = el("div", "x-det__body");
+            const dl = el("dl", "x-facts");
+            const fact = (name, val, mono) => {
+              dl.append(el("dt", "", name));
+              const dd = el("dd", mono ? "x-mono" : "", val);
+              dl.append(dd);
+              return dd;
+            };
+            fact("سرور", p.server, true).classList.add("x-host");
+            fact("پورت", p.port, true);
+            fact("نوع", p.type + (p.alive ? " · سالم در تست منبع" : ""));
+            fact("منبع", SRC_NAME[p.source]);
+            fact("secret", p.secret, true);
+            body.append(dl);
 
             const acts = el("div", "x-actions");
             const copy = el("button", "x-act", "کپی لینک");
@@ -1297,7 +1374,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             bad.dataset.act = "bad";
             bad.setAttribute("aria-pressed", m === "bad" ? "true" : "false");
             acts.append(copy, ok, bad);
-            li.append(acts);
+            body.append(acts);
+            det.append(body);
+            li.append(det);
             frag.append(li);
           });
           listEl.append(frag);
@@ -1353,6 +1432,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           else tests.delete(k);
           paint(k);
           renderSort();
+          if (!run && !bestBox.hidden) renderBest();
           return r;
         }
 
@@ -1373,10 +1453,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             const pct = Math.round((done / total) * 100);
             bar.firstElementChild.style.width = pct + "%";
             bar.setAttribute("aria-valuenow", String(pct));
-            $("test-count").textContent = fa(done) + " از " + fa(total);
+            $("test-count").textContent = "دارم امتحان می‌کنم… " + fa(done) + " از " + fa(total);
           };
           allBtn.disabled = true;
-          allBtn.textContent = "در حال تست…";
+          allBtn.textContent = "چند ثانیه صبر کنید…";
           stopBtn.hidden = false;
           prog.hidden = false;
           testMsg.textContent = "";
@@ -1395,12 +1475,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             state.sort = "fast";
             renderSort();
             renderList();
-            testMsg.textContent = fa(up) + " پروکسی در دسترس؛ سریع‌ترین‌ها بالای فهرست";
+            testMsg.textContent = "تموم شد! " + fa(up) + " پروکسی جواب داد.";
           } else {
-            testMsg.textContent = "تست متوقف شد (" + fa(done) + " از " + fa(total) + ")؛ " + fa(up) + " پروکسی در دسترس.";
+            testMsg.textContent = "متوقف شد (" + fa(done) + " از " + fa(total) + ")؛ " + fa(up) + " پروکسی جواب داد.";
           }
+          prog.hidden = true;
+          renderBest();
+          bestBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
           allBtn.disabled = false;
-          allBtn.textContent = "تست همه از روی اینترنت من";
+          allBtn.textContent = "پیدا کردن بهترین پروکسی‌ها";
           stopBtn.hidden = true;
         }
 
