@@ -747,7 +747,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
 </style>
     <style>
-      :root { --sans: system-ui, Tahoma, "Vazirmatn", sans-serif; }
+      :root { --sans: "Geist", "Vazirmatn", system-ui, sans-serif; }
       .x-ltr { direction: ltr; unicode-bidi: isolate; }
       .x-bar { display: grid; gap: 16px; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); margin-bottom: 16px; }
       .x-group { display: grid; gap: 8px; }
@@ -789,6 +789,26 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-add:active, .x-seg:active, .x-act:active { transform: scale(0.97); }
       .x-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .x-act { padding: 0 8px; border-radius: var(--r-s); white-space: nowrap; }
+      .x-seg[disabled] { opacity: 0.45; cursor: not-allowed; }
+      .x-tester { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); margin-bottom: 16px; }
+      .x-tester__row { display: flex; gap: 8px; }
+      .x-testall { flex: 1; border: 0; cursor: pointer; }
+      .x-testall[disabled] { opacity: 0.6; cursor: progress; }
+      .x-stop { flex: none; padding: 0 18px; min-height: 52px; }
+      .x-progline { display: flex; align-items: center; gap: 12px; }
+      .x-progline[hidden] { display: none; }
+      .x-prog { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--stroke-secondary); overflow: hidden; }
+      .x-prog > span { display: block; height: 100%; width: 0; background: var(--fill-primary); transition: width var(--dur-quick) var(--ease-out); }
+      .x-progline .x-count { flex: none; }
+      .x-probe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .x-probe .x-act { padding: 0 18px; }
+      .x-act[disabled] { opacity: 0.6; cursor: progress; }
+      .x-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--stroke-primary); font: var(--type-caption); color: var(--text-secondary); }
+      .x-badge:empty { display: none; }
+      .x-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--stroke-primary); }
+      .x-badge.is-wait::before { background: var(--fill-system-orange); }
+      .x-badge.is-up { color: var(--text-primary); border-color: var(--fill-system-green); background: color-mix(in srgb, var(--fill-system-green) 14%, transparent); }
+      .x-badge.is-up::before { background: var(--fill-system-green); }
       .x-empty { padding: 24px 16px; text-align: center; color: var(--text-secondary); border-radius: var(--r-m); background: var(--fill-tertiary); }
     </style>
   </head>
@@ -873,6 +893,26 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               <span class="x-group__label" id="lbl-type">نوع</span>
               <div class="x-segs" id="f-type" aria-labelledby="lbl-type"></div>
             </div>
+            <div class="x-group">
+              <span class="x-group__label" id="lbl-sort">ترتیب</span>
+              <div class="x-segs" id="f-sort" aria-labelledby="lbl-sort">
+                <button type="button" class="x-seg" data-field="sort" data-val="default" aria-pressed="true">پیش‌فرض</button>
+                <button type="button" class="x-seg" data-field="sort" data-val="fast" aria-pressed="false" disabled title="بعد از تست فعال می‌شه">سریع‌ترین اول</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="x-tester">
+            <div class="x-tester__row">
+              <button type="button" class="x-add x-testall" id="test-all">تست همه از روی اینترنت من</button>
+              <button type="button" class="x-act x-stop" id="test-stop" hidden>توقف</button>
+            </div>
+            <p class="fineprint">این تست فقط می‌بینه سرور از اینترنت شما جواب می‌ده یا نه؛ تأیید نهایی رو تلگرام می‌ده. VPN خاموش باشه.</p>
+            <div class="x-progline" id="test-prog" hidden>
+              <div class="x-prog" role="progressbar" aria-label="پیشرفت تست" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="test-bar"><span></span></div>
+              <span class="x-count" id="test-count"></span>
+            </div>
+            <p class="x-msg" id="test-msg" role="status" aria-live="polite"></p>
           </div>
 
           <div class="x-status">
@@ -1113,7 +1153,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         const SNAPSHOT = clean(readData("proxies-data"));
         let proxies = SNAPSHOT.slice();
         const marks = new Map(); // key -> "ok" | "bad"
-        const state = { source: "all", type: "all" };
+        const state = { source: "all", type: "all", sort: "default" };
+        const tests = new Map(); // key -> { s: "wait" | "up" | "down", ms }
+        const TIMEOUT = 4000;
+        const CONCURRENCY = 8;
+        let run = null;
 
         const $ = (id) => document.getElementById(id);
         const listEl = $("proxies");
@@ -1153,8 +1197,47 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           $("ok-count").textContent = fa(n);
         }
 
+        const filtered = () =>
+          proxies.filter((p) => (state.source === "all" || p.source === state.source) && (state.type === "all" || p.type === state.type));
+
+        const hasResults = () => { for (const t of tests.values()) if (t.s !== "wait") return true; return false; };
+
+        function renderSort() {
+          const ready = hasResults();
+          if (!ready && state.sort === "fast") state.sort = "default";
+          $("f-sort").querySelectorAll(".x-seg").forEach((b) => {
+            if (b.dataset.val === "fast") b.disabled = !ready;
+            b.setAttribute("aria-pressed", state.sort === b.dataset.val ? "true" : "false");
+          });
+        }
+
+        function rank(p) {
+          const t = tests.get(keyOf(p));
+          if (t && t.s === "up") return t.ms;
+          if (t && t.s === "down") return 2e9;
+          return 1e9;
+        }
+
+        function setBadge(badge, t) {
+          badge.className = "x-badge";
+          badge.textContent = "";
+          if (!t) return;
+          if (t.s === "wait") { badge.classList.add("is-wait"); badge.textContent = "در حال تست…"; }
+          else if (t.s === "up") { badge.classList.add("is-up"); badge.textContent = "در دسترس · " + fa(Math.round(t.ms)) + "ms"; }
+          else { badge.classList.add("is-down"); badge.textContent = "پاسخ نداد"; }
+        }
+
+        function paint(k) {
+          const li = listEl.querySelector('.x-proxy[data-key="' + CSS.escape(k) + '"]');
+          if (!li) return;
+          const t = tests.get(k);
+          setBadge(li.querySelector(".x-badge"), t);
+          li.querySelector('[data-act="test"]').disabled = !!(t && t.s === "wait");
+        }
+
         function renderList() {
-          const rows = proxies.filter((p) => (state.source === "all" || p.source === state.source) && (state.type === "all" || p.type === state.type));
+          let rows = filtered();
+          if (state.sort === "fast") rows = rows.map((p, i) => ({ p, i, r: rank(p) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.p);
           $("shown").textContent = "نمایش " + fa(rows.length) + " از " + fa(proxies.length) + " پروکسی";
           $("hero-total").textContent = fa(proxies.length);
           listEl.textContent = "";
@@ -1182,6 +1265,19 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             addr.append(host, el("span", "x-port", ":" + p.port));
             li.append(addr);
 
+            const probeRow = el("div", "x-probe");
+            const tb = el("button", "x-act", "تست");
+            tb.type = "button";
+            tb.dataset.act = "test";
+            tb.setAttribute("aria-label", "تست " + p.server);
+            const t = tests.get(k);
+            tb.disabled = !!(t && t.s === "wait");
+            const badge = el("span", "x-badge");
+            badge.setAttribute("aria-live", "polite");
+            setBadge(badge, t);
+            probeRow.append(tb, badge);
+            li.append(probeRow);
+
             const add = el("a", "x-add", "افزودن به تلگرام");
             add.href = p.link;
             add.target = "_top";
@@ -1207,14 +1303,112 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           listEl.append(frag);
         }
 
-        function render() { renderFilters(); renderList(); updateCount(); }
+        function render() { renderFilters(); renderSort(); renderList(); updateCount(); }
 
         document.querySelector(".x-bar").addEventListener("click", (e) => {
           const b = e.target.closest(".x-seg");
-          if (!b) return;
+          if (!b || b.disabled) return;
           state[b.dataset.field] = b.dataset.val;
           renderFilters();
+          renderSort();
           renderList();
+        });
+
+        function urlFor(p) {
+          let h = p.server;
+          if (h.includes(":") && !h.startsWith("[")) h = "[" + h + "]";
+          return "https://" + h + ":" + p.port + "/?_=" + Date.now();
+        }
+
+        async function probe(p, ctrls) {
+          let url;
+          try { url = urlFor(p); new URL(url); } catch (e) { return { s: "down" }; }
+          const c = new AbortController();
+          let timedOut = false;
+          const timer = setTimeout(() => { timedOut = true; c.abort(); }, TIMEOUT);
+          if (ctrls) ctrls.add(c);
+          const t0 = performance.now();
+          try {
+            await fetch(url, { mode: "no-cors", cache: "no-store", signal: c.signal });
+            return { s: "up", ms: performance.now() - t0 };
+          } catch (e) {
+            const ms = performance.now() - t0;
+            if (timedOut) return { s: "down" };
+            if (c.signal.aborted) return null; // stopped by the user
+            return ms < TIMEOUT - 50 ? { s: "up", ms } : { s: "down" };
+          } finally {
+            clearTimeout(timer);
+            if (ctrls) ctrls.delete(c);
+          }
+        }
+
+        async function testOne(p, ctrls) {
+          const k = keyOf(p);
+          const prev = tests.get(k);
+          tests.set(k, { s: "wait" });
+          paint(k);
+          const r = await probe(p, ctrls);
+          if (r) tests.set(k, r);
+          else if (prev && prev.s !== "wait") tests.set(k, prev);
+          else tests.delete(k);
+          paint(k);
+          renderSort();
+          return r;
+        }
+
+        const allBtn = $("test-all");
+        const stopBtn = $("test-stop");
+        const prog = $("test-prog");
+        const bar = $("test-bar");
+        const testMsg = $("test-msg");
+
+        async function runAll() {
+          if (run) return;
+          const rows = filtered();
+          if (!rows.length) { testMsg.textContent = "با این فیلتر پروکسی‌ای برای تست نیست."; return; }
+          const r = (run = { stop: false, ctrls: new Set() });
+          const total = rows.length;
+          let next = 0, done = 0;
+          const progress = () => {
+            const pct = Math.round((done / total) * 100);
+            bar.firstElementChild.style.width = pct + "%";
+            bar.setAttribute("aria-valuenow", String(pct));
+            $("test-count").textContent = fa(done) + " از " + fa(total);
+          };
+          allBtn.disabled = true;
+          allBtn.textContent = "در حال تست…";
+          stopBtn.hidden = false;
+          prog.hidden = false;
+          testMsg.textContent = "";
+          progress();
+          async function worker() {
+            while (!r.stop && next < total) {
+              const p = rows[next++];
+              const res = await testOne(p, r.ctrls);
+              if (res) { done++; progress(); }
+            }
+          }
+          await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, worker));
+          run = null;
+          const up = rows.filter((p) => { const t = tests.get(keyOf(p)); return t && t.s === "up"; }).length;
+          if (!r.stop) {
+            state.sort = "fast";
+            renderSort();
+            renderList();
+            testMsg.textContent = fa(up) + " پروکسی در دسترس؛ سریع‌ترین‌ها بالای فهرست";
+          } else {
+            testMsg.textContent = "تست متوقف شد (" + fa(done) + " از " + fa(total) + ")؛ " + fa(up) + " پروکسی در دسترس.";
+          }
+          allBtn.disabled = false;
+          allBtn.textContent = "تست همه از روی اینترنت من";
+          stopBtn.hidden = true;
+        }
+
+        allBtn.addEventListener("click", runAll);
+        stopBtn.addEventListener("click", () => {
+          if (!run) return;
+          run.stop = true;
+          run.ctrls.forEach((c) => c.abort());
         });
 
         async function copyLink(link, btn) {
@@ -1241,6 +1435,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           const p = proxies.find((x) => keyOf(x) === k);
           if (!p) return;
           if (b.dataset.act === "copy") { copyLink(p.link, b); return; }
+          if (b.dataset.act === "test") { if (!b.disabled) testOne(p, null); return; }
           const val = b.dataset.act;
           if (marks.get(k) === val) marks.delete(k); else marks.set(k, val);
           const m = marks.get(k);
