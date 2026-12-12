@@ -837,7 +837,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-count b { font: var(--type-body-strong); color: var(--text-primary); }
       .x-update { display: grid; gap: 6px; padding: 10px; border: 1px dashed var(--stroke-primary); border-radius: var(--r-s); }
       .x-update .fineprint { font-size: var(--size-caption); }
-      .x-refresh { justify-self: start; padding: 0 16px; }
+      .x-refresh { flex-direction: column; gap: 0; width: 100%; padding: 4px 16px; border-radius: var(--r-s); line-height: 1.25; }
+      .x-refresh small { font: var(--type-caption); color: var(--text-secondary); }
       .x-refresh[disabled] { opacity: 0.6; cursor: progress; }
       .x-msg { font: var(--type-small); color: var(--text-secondary); }
       .x-msg:empty { display: none; }
@@ -896,13 +897,15 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           </div>
           <ol class="x-guide">
             <li><span class="x-guide__num">۱</span><p>فیلترشکن (VPN) رو خاموش کنید.</p></li>
-            <li><span class="x-guide__num">۲</span><p>دکمهٔ سبز «پیدا کردن بهترین پروکسی‌ها» رو بزنید و چند ثانیه صبر کنید.</p></li>
+            <li><span class="x-guide__num">۲</span><p>اول دکمهٔ «گرفتن جدیدترین پروکسی‌ها»، بعد دکمهٔ سبز رو بزنید.</p></li>
             <li><span class="x-guide__num">۳</span><p>روی «وصل کن» کنار یکی از اولی‌ها بزنید، تو تلگرام «<bdi>Connect</bdi> / اتصال» رو بزنید. اگه وصل نشد، بعدی رو امتحان کنید.</p></li>
           </ol>
 
           <div class="x-tester">
+            <button type="button" class="x-refresh" id="refresh"><span id="refresh-label">۱. گرفتن جدیدترین پروکسی‌ها</span><small>فهرست فعلی: <span id="snap-date">۲۱ آذر ۱۴۰۵، ساعت ۱۹:۵۰ به وقت تهران</span></small></button>
+            <p class="x-msg" id="msg" role="status" aria-live="polite"></p>
             <div class="x-tester__row">
-              <button type="button" class="x-go x-testall" id="test-all">پیدا کردن بهترین پروکسی‌ها</button>
+              <button type="button" class="x-go x-testall" id="test-all">۲. پیدا کردن بهترین پروکسی‌ها</button>
               <button type="button" class="x-act x-stop" id="test-stop" hidden>توقف</button>
             </div>
             <div class="x-progline" id="test-prog" hidden>
@@ -944,13 +947,6 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 <button type="button" class="x-seg" data-field="sort" data-val="fast" aria-pressed="false" disabled title="بعد از تست فعال می‌شه">سریع‌ترین اول</button>
               </div>
             </div>
-          </div>
-
-          <div class="x-update">
-            <button type="button" class="x-refresh" id="refresh">به‌روزرسانی از گیت‌هاب</button>
-            <p class="fineprint">تازه‌ترین فهرست رو از سه منبع می‌گیره. اگه گیت‌هاب باز نشد، همین فهرست می‌مونه.</p>
-            <p class="fineprint">فهرست فعلی: <span id="snap-date">۲۱ آذر ۱۴۰۵، ساعت ۱۹:۵۰ به وقت تهران</span></p>
-            <p class="x-msg" id="msg" role="status" aria-live="polite"></p>
           </div>
 
           <p class="x-count" aria-live="polite">علامت «✓ کار کرد» خورده: <b id="ok-count">۰</b></p>
@@ -1500,7 +1496,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           renderBest();
           bestBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
           allBtn.disabled = false;
-          allBtn.textContent = "پیدا کردن بهترین پروکسی‌ها";
+          allBtn.textContent = "۲. پیدا کردن بهترین پروکسی‌ها";
           stopBtn.hidden = true;
         }
 
@@ -1579,7 +1575,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         btn.addEventListener("click", async () => {
           btn.disabled = true;
-          btn.textContent = "در حال دریافت…";
+          $("refresh-label").textContent = "در حال دریافت…";
           msg.className = "x-msg";
           msg.textContent = "تا ۱۰ ثانیه برای هر منبع صبر می‌کنه…";
           const results = await Promise.allSettled(FEEDS.map((f) => fetchText(f.url)));
@@ -1607,7 +1603,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             render();
           }
           btn.disabled = false;
-          btn.textContent = "به‌روزرسانی از گیت‌هاب";
+          $("refresh-label").textContent = "۱. گرفتن جدیدترین پروکسی‌ها";
         });
 
         render();
